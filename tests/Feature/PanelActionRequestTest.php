@@ -39,6 +39,48 @@ class PanelActionRequestTest extends TestCase
             ->get(route('panel.actions.show', $actionRequest))
             ->assertOk()
             ->assertSee($actionRequest->ai_reasoning)
-            ->assertSee('Aprovar');
+            ->assertSee('Aprovar')
+            ->assertSee('Voltar')
+            ->assertSee(route('panel.actions.index'), false)
+            ->assertSee('R$ 5.000,00')
+            ->assertDontSee('R$ 5000.00');
+    }
+
+    public function test_action_details_return_to_dlq_when_opened_from_dlq(): void
+    {
+        $approver = User::factory()->approver()->create();
+        $actionRequest = ActionRequest::factory()->pending()->create();
+
+        $this->actingAs($approver)
+            ->get(route('panel.actions.show', ['actionRequest' => $actionRequest, 'from' => 'dlq']))
+            ->assertOk()
+            ->assertSee('href="'.route('panel.dlq.index').'" class="inline-flex', false);
+    }
+
+    public function test_pending_queue_shows_amount_in_brazilian_currency_format(): void
+    {
+        $approver = User::factory()->approver()->create();
+        ActionRequest::factory()->pending()->create();
+
+        $this->actingAs($approver)
+            ->get(route('panel.actions.index'))
+            ->assertOk()
+            ->assertSee('R$ 5.000,00')
+            ->assertDontSee('R$ 5000.00');
+    }
+
+    public function test_pending_queue_shows_dash_when_action_has_no_amount(): void
+    {
+        $approver = User::factory()->approver()->create();
+        ActionRequest::factory()->pending()->create([
+            'action_type' => 'delete_customer_data',
+            'payload_json' => ['customer_id' => 'cus_1842'],
+        ]);
+
+        $this->actingAs($approver)
+            ->get(route('panel.actions.index'))
+            ->assertOk()
+            ->assertSee('delete_customer_data')
+            ->assertSee('—');
     }
 }

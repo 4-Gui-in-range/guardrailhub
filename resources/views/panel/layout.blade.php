@@ -68,7 +68,7 @@
                     </details>
                     <form action="{{ route('panel.logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="rounded-md px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900">
+                        <button type="submit" class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900">
                             Sair
                         </button>
                     </form>

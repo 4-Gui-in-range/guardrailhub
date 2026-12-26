@@ -68,6 +68,17 @@ class ActionRequest extends Model
         return $amount === null ? null : (string) $amount;
     }
 
+    public function formattedAmount(): ?string
+    {
+        $amount = $this->amount();
+
+        if ($amount === null || ! is_numeric($amount)) {
+            return null;
+        }
+
+        return 'R$ '.number_format((float) $amount, 2, ',', '.');
+    }
+
     public function isExpired(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();

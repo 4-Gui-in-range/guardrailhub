@@ -50,7 +50,7 @@
                             <td class="px-5 py-3.5 text-sm text-slate-900">{{ $action->agent->name }}</td>
                             <td class="px-5 py-3.5 font-mono text-sm text-slate-700">{{ $action->action_type }}</td>
                             <td class="px-5 py-3.5 font-mono text-sm text-slate-900">
-                                {{ $action->amount() !== null ? 'R$ '.$action->amount() : '—' }}
+                                {{ $action->formattedAmount() ?? '—' }}
                             </td>
                             <td class="px-5 py-3.5">
                                 <x-panel.badge :value="$action->risk_level->value" />

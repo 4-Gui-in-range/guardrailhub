@@ -25,7 +25,7 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-5 py-3.5 font-mono text-sm text-slate-500">#{{ $delivery->id }}</td>
                             <td class="px-5 py-3.5 text-sm">
-                                <a href="{{ route('panel.actions.show', $delivery->actionRequest) }}" class="font-medium text-slate-900 hover:underline">
+                                <a href="{{ route('panel.actions.show', ['actionRequest' => $delivery->actionRequest, 'from' => 'dlq']) }}" class="font-medium text-slate-900 hover:underline">
                                     #{{ $delivery->action_request_id }}
                                 </a>
                                 <span class="ml-2 font-mono text-slate-500">{{ $delivery->actionRequest->action_type }}</span>

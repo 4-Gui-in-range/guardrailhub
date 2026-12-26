@@ -2,9 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ActionStatus;
+use App\Enums\ActorType;
 use App\Enums\LlmProvider;
+use App\Enums\RiskLevel;
 use App\Models\ActionPolicy;
+use App\Models\ActionRequest;
 use App\Models\Agent;
+use App\Models\AuditLog;
 use App\Models\ProviderConfig;
 use App\Models\Tenant;
 use App\Models\User;
@@ -27,10 +32,19 @@ class GuardrailSeeder extends Seeder
 
         $plainTextKey = 'agent-demo-key';
 
-        Agent::query()->updateOrCreate(
+        $financeAgent = Agent::query()->updateOrCreate(
             ['name' => 'Agente Financeiro'],
             [
                 'api_key_hash' => Agent::hashApiKey($plainTextKey),
+                'webhook_secret' => Str::random(32),
+                'active' => true,
+            ],
+        );
+
+        $registryAgent = Agent::query()->updateOrCreate(
+            ['name' => 'Agente de Cadastro'],
+            [
+                'api_key_hash' => Agent::hashApiKey('agent-registry-demo-key'),
                 'webhook_secret' => Str::random(32),
                 'active' => true,
             ],
@@ -81,5 +95,78 @@ class GuardrailSeeder extends Seeder
                 'timeout_ms' => 3000,
             ],
         );
+
+        $this->seedPendingDemoAction(
+            $financeAgent,
+            'demo-pending-refund-5000',
+            'refund_payment',
+            ['amount' => '5000.00', 'currency' => 'BRL'],
+            'Reembolso acima do teto automático da política.',
+            60,
+        );
+
+        $this->seedPendingDemoAction(
+            $registryAgent,
+            'demo-pending-delete-customer',
+            'delete_customer_data',
+            ['customer_id' => 'cus_1842'],
+            'Exclusão de dados cadastrais exige aprovação humana.',
+            30,
+        );
+
+        $this->seedPendingDemoAction(
+            $financeAgent,
+            'demo-pending-refund-1250',
+            'refund_payment',
+            ['amount' => '1250.50', 'currency' => 'BRL'],
+            'Estorno parcial solicitado após contestação do cliente.',
+            60,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function seedPendingDemoAction(
+        Agent $agent,
+        string $idempotencyKey,
+        string $actionType,
+        array $payload,
+        string $reasoning,
+        int $slaMinutes,
+    ): void {
+        $actionRequest = ActionRequest::query()->firstOrCreate(
+            [
+                'agent_id' => $agent->id,
+                'idempotency_key' => $idempotencyKey,
+            ],
+            [
+                'action_type' => $actionType,
+                'payload_json' => $payload,
+                'ai_reasoning' => $reasoning,
+                'risk_level' => RiskLevel::High,
+                'status' => ActionStatus::PendingApproval,
+                'callback_url' => 'https://example.com/callback',
+                'expires_at' => now()->addMinutes($slaMinutes),
+            ],
+        );
+
+        if ($actionRequest->wasRecentlyCreated) {
+            AuditLog::query()->create([
+                'action_request_id' => $actionRequest->id,
+                'actor_type' => ActorType::Agent,
+                'actor_id' => $agent->id,
+                'event' => 'action.created',
+                'snapshot_json' => [
+                    'id' => $actionRequest->id,
+                    'status' => $actionRequest->status->value,
+                    'risk_level' => $actionRequest->risk_level->value,
+                    'action_type' => $actionRequest->action_type,
+                    'payload_json' => $actionRequest->payload_json,
+                    'decided_by' => $actionRequest->decided_by,
+                    'rejection_reason' => $actionRequest->rejection_reason,
+                ],
+            ]);
+        }
     }
 }
