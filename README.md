@@ -100,7 +100,9 @@ Painel: http://localhost:8080/login
 Documentação da API: http://localhost:8080/docs/api  
 MySQL no host: `127.0.0.1:3307` (a porta 3306 local permanece livre para outro servidor)
 
-Credenciais de demonstração:
+> **Aviso de segurança:** as credenciais abaixo existem apenas para demonstração local com o seed. Elas não devem ser usadas em ambientes compartilhados ou de produção. Antes de colocar o projeto em uso real, troque todas as senhas, chaves de API, tokens, credenciais do banco, chaves VAPID, segredos de webhook e demais valores sensíveis dos arquivos de ambiente.
+
+Credenciais de demonstração (somente ambiente local):
 
 - Aprovador: `aprovador@guardrailhub.test` / `password`
 - Agente: `Authorization: Bearer agent-demo-key`
@@ -129,3 +131,7 @@ Os testes do gateway usam Redis no database `15`.
 - `POST /api/v1/gateway/chat`
 - `GET /api/v1/tenants/{id}/usage`
 - `POST /api/v1/tenants/{id}/budget`
+
+## Licença
+
+Este projeto está licenciado sob a [MIT License](LICENSE).
