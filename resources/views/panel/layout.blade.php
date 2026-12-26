@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @auth
         <meta name="vapid-public-key" content="{{ $vapidPublicKey }}">
+        <meta name="webpush-enabled" content="{{ $webPushEnabled ? '1' : '0' }}">
     @endauth
     <title>@yield('title', 'GuardrailHub')</title>
     @fonts
@@ -37,11 +38,6 @@
             </div>
             @auth
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button"
-                            id="enable-webpush"
-                            class="rounded-md px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900">
-                        Ativar alertas
-                    </button>
                     <details class="relative">
                         <summary class="cursor-pointer list-none rounded-md px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900">
                             Avisos

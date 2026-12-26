@@ -65,7 +65,7 @@ flowchart TD
 
 **Aprovação humana no painel e na API.** Aprovar respeita `max_approval_amount` quando o aprovador tem teto. Rejeitar exige motivo. Pendência vencida é rejeitada pelo scheduler.
 
-**Notificação em três canais.** Toda pendência grava aviso no painel. WebPush sai quando o aprovador ativa os alertas. Slack e Discord entram só se a URL estiver no `.env`. Sem essas URLs o aprovador ainda vê o aviso no painel e no navegador.
+**Notificação em três canais.** Toda pendência grava aviso no painel. WebPush sai quando `GUARDRAIL_WEBPUSH_ENABLED=true` e o navegador autoriza a inscrição. Slack e Discord entram só se a URL estiver no `.env`. Sem esses canais o aprovador ainda vê o aviso no painel.
 
 **Webhook assinado e DLQ.** O worker envia HMAC-SHA256 de `timestamp.payload` e o header de timestamp. Timeout ou 5xx retenta com backoff 10s, 60s e 300s. Na terceira falha a ação vai para `FAILED_DLQ` e o painel reprocessa.
 
@@ -108,7 +108,7 @@ Credenciais de demonstração:
 
 Sem `OPENAI_API_KEY`, o provedor primário falha e o gateway usa o fallback simulado.
 
-No painel, use **Ativar alertas** para receber WebPush. Slack e Discord entram por `GUARDRAIL_SLACK_WEBHOOK_URL` e `GUARDRAIL_DISCORD_WEBHOOK_URL`.
+WebPush liga com `GUARDRAIL_WEBPUSH_ENABLED=true` e as chaves VAPID. Slack e Discord entram por `GUARDRAIL_SLACK_WEBHOOK_URL` e `GUARDRAIL_DISCORD_WEBHOOK_URL`.
 
 ## Testes
 

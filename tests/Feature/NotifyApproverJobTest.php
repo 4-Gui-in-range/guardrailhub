@@ -50,6 +50,7 @@ class NotifyApproverJobTest extends TestCase
         Http::preventStrayRequests();
         $keys = VapidKeys::generate();
         config([
+            'guardrail.notifications.webpush_enabled' => true,
             'guardrail.notifications.vapid.public_key' => $keys['public_key'],
             'guardrail.notifications.vapid.private_key' => $keys['private_key'],
         ]);
@@ -73,6 +74,33 @@ class NotifyApproverJobTest extends TestCase
                 && str_starts_with((string) $request->header('Authorization')[0], 'vapid t=')
                 && $request->header('Content-Encoding')[0] === 'aes128gcm';
         });
+    }
+
+    public function test_does_not_send_webpush_when_the_flag_is_disabled(): void
+    {
+        Http::preventStrayRequests();
+        $keys = VapidKeys::generate();
+        config([
+            'guardrail.notifications.webpush_enabled' => false,
+            'guardrail.notifications.vapid.public_key' => $keys['public_key'],
+            'guardrail.notifications.vapid.private_key' => $keys['private_key'],
+        ]);
+
+        $approver = User::factory()->approver()->create();
+        PushSubscription::factory()->create([
+            'user_id' => $approver->id,
+            'endpoint' => 'https://example.com/push/approver',
+            'endpoint_hash' => PushSubscription::hashEndpoint('https://example.com/push/approver'),
+        ]);
+        $actionRequest = ActionRequest::factory()->pending()->create();
+
+        Http::fake([
+            'https://example.com/*' => Http::response('', 201),
+        ]);
+
+        (new NotifyApproverJob($actionRequest))->handle();
+
+        Http::assertNothingSent();
     }
 
     public function test_sends_slack_and_discord_when_webhook_urls_are_configured(): void

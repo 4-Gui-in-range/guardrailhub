@@ -27,8 +27,17 @@ class PushSubscriptionTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_returns_404_when_webpush_is_disabled(): void
+    {
+        $this->actingAs(User::factory()->approver()->create())
+            ->postJson(route('panel.push-subscriptions.store'), $this->payload())
+            ->assertNotFound();
+    }
+
     public function test_returns_422_when_endpoint_is_missing(): void
     {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
         $this->actingAs(User::factory()->approver()->create())
             ->postJson(route('panel.push-subscriptions.store'), [])
             ->assertUnprocessable()
@@ -38,6 +47,8 @@ class PushSubscriptionTest extends TestCase
 
     public function test_returns_422_when_endpoint_is_not_https(): void
     {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
         $payload = $this->payload();
         $payload['endpoint'] = 'http://example.com/push/browser';
 
@@ -49,6 +60,8 @@ class PushSubscriptionTest extends TestCase
 
     public function test_returns_422_when_endpoint_points_to_a_private_address(): void
     {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
         $payload = $this->payload();
         $payload['endpoint'] = 'https://127.0.0.1/send/browser';
 
@@ -60,6 +73,8 @@ class PushSubscriptionTest extends TestCase
 
     public function test_returns_422_when_endpoint_uses_a_decimal_loopback_address(): void
     {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
         $payload = $this->payload();
         $payload['endpoint'] = 'https://2130706433/send/browser';
 
@@ -71,6 +86,8 @@ class PushSubscriptionTest extends TestCase
 
     public function test_returns_422_when_endpoint_host_does_not_resolve(): void
     {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
         $payload = $this->payload();
         $payload['endpoint'] = 'https://no-such-host.invalid/send/browser';
 
@@ -82,6 +99,8 @@ class PushSubscriptionTest extends TestCase
 
     public function test_approver_can_store_a_webpush_subscription(): void
     {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
         $approver = User::factory()->approver()->create();
         $payload = $this->payload();
 
@@ -108,7 +127,20 @@ class PushSubscriptionTest extends TestCase
             ->get(route('panel.actions.index'))
             ->assertOk()
             ->assertSee('Avisos')
-            ->assertSee('aguarda aprovação');
+            ->assertSee('aguarda aprovação')
+            ->assertSee('<meta name="webpush-enabled" content="0">', false)
+            ->assertDontSee('Ativar alertas');
+    }
+
+    public function test_panel_exposes_webpush_when_the_flag_is_enabled(): void
+    {
+        config(['guardrail.notifications.webpush_enabled' => true]);
+
+        $this->actingAs(User::factory()->approver()->create())
+            ->get(route('panel.actions.index'))
+            ->assertOk()
+            ->assertSee('<meta name="webpush-enabled" content="1">', false)
+            ->assertDontSee('Ativar alertas');
     }
 
     /**

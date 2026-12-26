@@ -12,6 +12,8 @@ class PushSubscriptionController extends Controller
 {
     public function store(StorePushSubscriptionRequest $request, CallbackUrlGuard $callbackUrlGuard): JsonResponse
     {
+        abort_unless(config('guardrail.notifications.webpush_enabled'), 404);
+
         $endpoint = $request->validated('endpoint');
         $callbackUrlGuard->assertPublicHttps($endpoint);
 

@@ -1,18 +1,24 @@
-const enableButton = document.getElementById('enable-webpush');
+const webPushEnabled = document.querySelector('meta[name="webpush-enabled"]')?.content === '1';
 
-if (enableButton) {
-    enableButton.addEventListener('click', subscribeToWebPush);
+if (webPushEnabled) {
+    if (window.Notification?.permission === 'granted') {
+        subscribeToWebPush();
+    } else if (window.Notification?.permission === 'default') {
+        document.addEventListener('click', subscribeToWebPush, { once: true });
+    }
 }
 
 async function subscribeToWebPush() {
     const publicKey = document.querySelector('meta[name="vapid-public-key"]')?.content;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
-    if (! publicKey || ! csrfToken || ! ('serviceWorker' in navigator) || ! ('PushManager' in window)) {
+    if (! publicKey || ! csrfToken || ! ('serviceWorker' in navigator) || ! ('PushManager' in window) || ! ('Notification' in window)) {
         return;
     }
 
-    const permission = await Notification.requestPermission();
+    const permission = Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
 
     if (permission !== 'granted') {
         return;
@@ -33,8 +39,6 @@ async function subscribeToWebPush() {
         },
         body: JSON.stringify(subscription.toJSON()),
     });
-
-    enableButton.textContent = 'Alertas ativos';
 }
 
 function urlBase64ToUint8Array(base64String) {

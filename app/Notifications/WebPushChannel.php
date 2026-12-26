@@ -12,6 +12,10 @@ class WebPushChannel
 
     public function send(object $notifiable, Notification $notification): void
     {
+        if (! config('guardrail.notifications.webpush_enabled')) {
+            return;
+        }
+
         if (! $notifiable instanceof User || ! method_exists($notification, 'toWebPush')) {
             return;
         }

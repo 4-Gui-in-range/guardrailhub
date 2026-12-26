@@ -13,6 +13,7 @@ class PanelLayoutComposer
         $view->with([
             'unreadNotifications' => $user?->unreadNotifications()->latest()->limit(8)->get() ?? collect(),
             'vapidPublicKey' => (string) config('guardrail.notifications.vapid.public_key'),
+            'webPushEnabled' => (bool) config('guardrail.notifications.webpush_enabled'),
         ]);
     }
 }

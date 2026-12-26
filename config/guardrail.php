@@ -16,6 +16,7 @@ return [
     'notifications' => [
         'slack_webhook_url' => env('GUARDRAIL_SLACK_WEBHOOK_URL'),
         'discord_webhook_url' => env('GUARDRAIL_DISCORD_WEBHOOK_URL'),
+        'webpush_enabled' => (bool) env('GUARDRAIL_WEBPUSH_ENABLED', false),
         'vapid' => [
             'public_key' => env('GUARDRAIL_VAPID_PUBLIC_KEY'),
             'private_key' => str_replace('\\n', "\n", (string) env('GUARDRAIL_VAPID_PRIVATE_KEY')),
