@@ -2,6 +2,8 @@
 
 Approval Hub para ações críticas de agentes de IA e gateway de LLM com sanitização de PII, orçamento e fallback. O serviço recebe a intenção, aplica a política de risco, exige aprovação humana quando necessário e devolve o resultado por webhook assinado. O proxy de chat fica entre a aplicação e os provedores, mascara dados sensíveis e controla custo.
 
+![Fila de aprovação do GuardrailHub: reembolso de R$ 5.000 aguardando decisão humana](docs/guardrailhub-painel.svg)
+
 ## Stack
 
 - PHP 8.3+
