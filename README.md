@@ -94,7 +94,7 @@ docker compose exec app php artisan guardrail:generate-vapid-keys --write
 docker compose exec app php artisan guardrail:cache-openapi
 ```
 
-O serviço `assets` gera `public/build` quando o manifesto ainda não existe, então o painel sobe com CSS e JS. Sem Docker, rode `npm ci` e `npm run build`. Depois de mudar o frontend, rode `docker compose run --rm assets sh -c "npm ci && npm run build"`.
+O serviço `assets` inicia o Vite em modo de desenvolvimento, atualiza CSS e JavaScript automaticamente e expõe o servidor em `http://localhost:5173`. Não é necessário rodar `npm run dev` separadamente. Para gerar apenas os arquivos de produção, rode `npm ci && npm run build` ou use `docker compose run --rm assets sh -c "npm ci && npm run build"`.
 
 Painel: http://localhost:8080/login  
 Documentação da API: http://localhost:8080/docs/api  

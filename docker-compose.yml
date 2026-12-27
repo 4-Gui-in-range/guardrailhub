@@ -4,15 +4,16 @@ services:
         working_dir: /var/www/html
         volumes:
             - .:/var/www/html
-        command: sh -c "if [ ! -f public/build/manifest.json ]; then npm ci && npm run build; fi"
+            - assets-node-modules:/var/www/html/node_modules
+        ports:
+            - "5173:5173"
+        command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
 
     app:
         build: .
         volumes:
             - .:/var/www/html
         depends_on:
-            assets:
-                condition: service_completed_successfully
             mysql:
                 condition: service_healthy
             redis:
@@ -102,3 +103,4 @@ services:
 
 volumes:
     mysql-data:
+    assets-node-modules:

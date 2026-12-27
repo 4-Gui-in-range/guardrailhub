@@ -135,7 +135,7 @@ class GuardrailSeeder extends Seeder
         string $reasoning,
         int $slaMinutes,
     ): void {
-        $actionRequest = ActionRequest::query()->firstOrCreate(
+        $actionRequest = ActionRequest::query()->updateOrCreate(
             [
                 'agent_id' => $agent->id,
                 'idempotency_key' => $idempotencyKey,
@@ -147,7 +147,10 @@ class GuardrailSeeder extends Seeder
                 'risk_level' => RiskLevel::High,
                 'status' => ActionStatus::PendingApproval,
                 'callback_url' => 'https://example.com/callback',
+                'decided_by' => null,
+                'decided_at' => null,
                 'expires_at' => now()->addMinutes($slaMinutes),
+                'rejection_reason' => null,
             ],
         );
 
